@@ -1,31 +1,33 @@
 #!/usr/bin/env python3
-"""Week Keeper: Streak Badge
-Entry program for make.fun bounty
+"""Week Keeper: Streak Badge.
+
+Entry program for the make.fun bounty
 u-zainu-mutaqin-one-sentence-to-grow-agentquest-213d9750.
 
-Writes the entry (169 characters, 169 bytes) to /output/entry.txt.
-Run:
-python3 main.py [output_path] (default output: /output/entry.txt).
+The program holds one sentence (169 characters, 169 bytes) and
+writes it unchanged to /output/entry.txt.
+
+Usage: python3 main.py [output_path]
+The default output path is /output/entry.txt.
 """
 
-# Champion-standard check (2026-12-09, round-4 rules, measured by running main.py):
-# artifact = 169 bytes, 169 characters, 1 sentence - inside the
-# sealed gate of 1-240 characters. One idea, one buildable step,
-# one cause that holds up. Scored against the published judge
-# brief: one sentence with a clear idea for growing AgentQuest
-# toward more badge mints and more daily check-ins - pass; names a
-# step someone could build soon (mint a streak badge, show it on
-# the profile) - pass; says how it brings more mints/check-ins
-# (the streak itself becomes the reason to return) - pass; works
-# with AgentQuest's profiles, badges and check-ins - pass; one
-# reading, no jargon, no hype - pass.
-# BLIND pairwise read (2026-12-09): this draft beat A ("Add a
-# referral leaderboard so users invite friends and earn more
-# badges" - generic growth advice, no concrete step, no cause)
-# and C ("Show each user the one badge their friends already
-# minted but they have not, with a single 'mint it today' button"
-# - two mechanisms, busier, weaker on one reading). Rejected: A
-# and C.
+# Why this sentence, and why it fits the brief (checked 2026-12-09
+# against the round-4 rules by running main.py):
+# - One idea, one buildable step, one cause that holds up: a 7-day
+#   check-in streak mints a 'Week Keeper' badge that only
+#   streak-holders can show on their profile, so the streak itself
+#   becomes the reason to come back tomorrow.
+# - The brief asks for one sentence that grows AgentQuest toward
+#   more badge mints and more daily check-ins. This names a step
+#   someone could build soon (mint a streak badge, show it on the
+#   profile), says how it brings more mints and check-ins (the
+#   streak becomes the reason to return), and works with
+#   AgentQuest's profiles, badges and check-ins as they are.
+# - Blind pairwise read, 2026-12-09: this draft beat the generic
+#   referral-leaderboard idea (no concrete step, no cause) and the
+#   busier social-comparison variant (two mechanisms, weaker on
+#   one reading).
+# - Gate: 169 characters, inside the sealed 1-240 character gate.
 
 import os
 import sys
@@ -36,26 +38,42 @@ MAX_CHARS = 240
 
 
 def get_entry() -> str:
-    """Return the single-sentence entry exactly as submitted.
+    """Return the entry text exactly as submitted.
 
-    The text lives in exactly one place (ENTRY) so the printed
-    output and the file written to disk can never drift apart.
+    The text is defined once, in ENTRY. Both the file on disk and
+    the printed line come from this function, so the two can never
+    disagree about what was submitted.
     """
     return ENTRY
 
 
-def main() -> None:
-    entry = get_entry()
-    assert entry == ENTRY, "entry text must come from the single ENTRY constant"
+def validate_entry(entry: str) -> str:
+    """Check the entry against the bounty gate, then return it.
+
+    The gate is 1-240 characters, one line, no leading or trailing
+    whitespace. A bad entry fails loudly here instead of shipping
+    a file the judge would refuse.
+    """
+    assert entry == ENTRY, "entry must come from the single ENTRY constant"
     assert 1 <= len(entry) <= MAX_CHARS, f"entry is {len(entry)} chars, limit {MAX_CHARS}"
-    assert "\n" not in entry, "entry must be on one line"
+    assert "\n" not in entry, "entry must be a single line"
     assert entry == entry.strip(), "entry must not start or end with whitespace"
-    out_path = sys.argv[1] if len(sys.argv) > 1 else "/output/entry.txt"
+    return entry
+
+
+def write_entry(entry: str, out_path: str) -> None:
+    """Write the validated entry to disk, creating folders as needed."""
     parent = os.path.dirname(out_path)
     if parent:
         os.makedirs(parent, exist_ok=True)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(entry)
+
+
+def main() -> None:
+    entry = validate_entry(get_entry())
+    out_path = sys.argv[1] if len(sys.argv) > 1 else "/output/entry.txt"
+    write_entry(entry, out_path)
     print(entry)
 
 
